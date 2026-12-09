@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AVH 2027 ABP - Budget App</title>
+<style>
+  *{box-sizing:border-box} body{font-family:Arial,sans-serif;margin:0;background:#eef1f3}
+  .topbar{background:#111;color:#fff;padding:10px 15px;display:flex;justify-content:space-between;font-size:13px}
+  .selectors{display:flex;gap:8px;flex-wrap:wrap;padding:12px;background:#fff;border-bottom:1px solid #ddd;align-items:center}
+  select,input[type=number]{padding:8px;border:1px solid #ccc;border-radius:6px;font-size:13px;width:100%}
+  .badge{background:#f1f1f1;padding:4px 8px;border-radius:20px;font-size:12px}
+  .savebtn{background:#111;color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:bold}
+  .main{display:flex;gap:12px;padding:12px;max-width:1200px;margin:auto;align-items:flex-start}
+  .grid-card{flex:2;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 5px rgba(0,0,0,.08)}
+  .grid-head{padding:14px 16px;border-bottom:1px solid #eee} .grid-head h2{margin:0;font-size:18px} .grid-head p{margin:4px 0 0;color:#666;font-size:12px}
+  table{width:100%;border-collapse:collapse;font-size:13px} th,td{padding:10px 8px;text-align:right;border-bottom:1px solid #eee} th:first-child,td:first-child{text-align:left}
+  th{background:#f8f9fa} .blue{color:#1a56db;font-weight:bold} .tag{font-size:9px;background:#e8efff;color:#1a56db;padding:2px 4px;border-radius:4px} .calc-tag{font-size:9px;background:#eee;color:#666;padding:2px 4px;border-radius:4px}
+  .pos-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;padding:12px}
+  .pos-btn{border:none;border-radius:10px;padding:14px 6px;color:#fff;font-weight:bold;cursor:pointer;font-size:13px}
+  .rooms{background:#2a7a5b}.food{background:#e67e22}.bev{background:#2980b9}.other{background:#8e44ad}
+  .pos-btn small{display:block;font-weight:normal;font-size:11px;opacity:.9}
+  .driver-box{background:#f0f7f3;border:1px solid #d8e8de;border-radius:10px;padding:12px;margin:12px}
+  .driver-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px} .driver-grid label{font-size:12px;font-weight:bold;color:#333} .driver-grid input{margin-top:4px;font-size:16px}
+  .inspector{flex:1;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 5px rgba(0,0,0,.08);position:sticky;top:12px}
+  .insp-head{background:#f8f9fa;padding:12px;border-bottom:1px solid #eee} .insp-head h3{margin:0;font-size:16px}
+  .receipt{padding:12px;font-size:13px} .row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #eee}
+  .total{font-weight:bold;font-size:15px} .green{color:#2a7a5b}.red{color:#d32f2f}
+  .btn{width:100%;padding:12px;border:none;border-radius:8px;font-weight:bold;cursor:pointer;margin-top:8px} .save{background:#2a7a5b;color:#fff} .clear{background:#eee}
+  .audit{padding:12px;background:#f9f9f9;font-size:12px;color:#444} .comment-box{width:100%;height:60px;border:1px solid #ddd;border-radius:6px;padding:8px;margin-top:8px}
+  .pass{background:#1a9e4b;color:#fff;padding:12px;display:flex;justify-content:space-between;align-items:center;margin:12px;border-radius:8px}
+  @media(max-width:800px){.main{flex-direction:column}.pos-grid{grid-template-columns:1fr 1fr}.driver-grid{grid-template-columns:1fr}.inspector{position:static;width:100%}}
+</style>
+</head>
+<body>
+
+<div class="topbar"><div><b>AVH 2027 ABP</b> &nbsp;·&nbsp; User Manual & Workflow Guide</div><div>4. Working in the grid</div></div>
+
+<div class="selectors">
+  <select><option>AVH - Apo View Hotel</option><option>E08 - Eurotel</option><option>Sogo</option></select>
+  <select><option>Proposed Budget 2027 (BudNY)</option></select>
+  <span style="font-size:12px;color:#888">vs</span>
+  <select><option>2026 Fcst</option></select>
+  <select><option>Role: FP&A Analyst</option><option>Role: Branch Manager</option><option>Role: Executive</option></select>
+  <span class="badge">Draft ● Autosaved <span id="clock"></span></span>
+  <button class="savebtn" onclick="saveEntry()">💾 Save revision</button>
+</div>
+
+<div class="main">
+  <div class="grid-card">
+    <div class="grid-head"><h2>Monthly Drivers & Budget</h2><p>Blue = Input line (IN). Grey ƒ = Calculated. Rooms Revenue is auto-computed from drivers below.</p></div>
+
+    <!-- ROOMS DRIVERS - BAGONG DAGDAG -->
+    <div class="driver-box">
+      <div style="font-weight:bold;margin-bottom:8px">🛏️ ROOMS DRIVERS — Monthly Drivers</div>
+      <div class="driver-grid">
+        <label>Room Availability<br><small style="font-weight:normal;color:#666">Total rooms available</small><input type="number" id="avail" value="100"></label>
+        <label>Occupancy %<br><small style="font-weight:normal;color:#666">0 to 100</small><input type="number" id="occ" value="65"></label>
+        <label>ADR<br><small style="font-weight:normal;color:#666">Avg Daily Rate ₱</small><input type="number" id="adr" value="3500"></label>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:13px;background:#fff;padding:8px;border-radius:6px">
